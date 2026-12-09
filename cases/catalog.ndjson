@@ -1,0 +1,9 @@
+{"id":"eval-aug","parent":"localized","role":"holdout","text":"Where can a user view their invoice?","label":1,"prediction":3}
+{"id":"prior-eval","parent":"localized","role":"holdout","text":"What page shows the invoice?","label":4,"prediction":1}
+{"id":"prior-train","parent":"localized","role":"train","text":"Where's my receipt for that purchase?","label":3,"prediction":2}
+{"id":"train-aug","parent":"rewritten","role":"train","text":"How do I find an invoice after purchase?","label":4,"prediction":1}
+{"id":"localized","parent":"original","role":null,"text":"我在哪里查看发票？","label":0,"prediction":0}
+{"id":"original","parent":null,"role":null,"text":"How do I see my invoice?","label":0,"prediction":0}
+{"id":"rewritten","parent":"original","role":null,"text":"Show me where to get invoices.","label":0,"prediction":0}
+{"id":"train-standalone","parent":null,"role":"train","text":"How can I change my notification settings?","label":2,"prediction":0}
+{"id":"eval-standalone","parent":null,"role":"holdout","text":"Is an administrator able to access team settings?","label":5,"prediction":4}
