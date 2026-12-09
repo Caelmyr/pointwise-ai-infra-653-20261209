@@ -14,7 +14,7 @@ python3 -B split_cli.py --catalog cases/catalog.ndjson
 {"seq":1,"op":"prepare","ids":["train-aug","eval-aug"]}
 ```
 
-把回执中的 `offers` 原样作为下一条 `{"seq":2,"op":"adopt","offers":[...]}` 的数组，然后分别输入以下命令读取已发布材料。训练端回执中的 `numerator` 为 `label - prediction` 的和。盲评端的对应值为残差平方和。`count` 为实际发布记录数，`records` 包含完整正文与原始记录标识。读回不消费交付内容。
+把回执中的 `offers` 原样作为下一条 `{"seq":2,"op":"adopt","offers":[...]}` 的数组，然后分别输入以下命令读取已发布材料。训练端和盲评端共享同一本台账：一个原始来源只能交付给一方，同一清单里先出现的用途取得来源，冲突记录进入 `withheld`，互不冲突的来源照常发布。训练端回执中的 `numerator` 为 `label - prediction` 的和。盲评端的对应值为残差平方和。`count` 为实际发布记录数，`records` 包含完整正文与原始记录标识（沿 `parent` 链走到 `null` 根节点，而非中间改写记录）。读回不消费交付内容。
 
 ```json
 {"seq":3,"op":"read","role":"train"}

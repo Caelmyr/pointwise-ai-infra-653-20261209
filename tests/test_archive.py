@@ -42,7 +42,7 @@ class TestArchive(unittest.TestCase):
         frames = self.bytes.splitlines(keepends=True)
         read = decode(frames[-1])
         read['records'][0]['root'] = 'train'
-        with self.assertRaisesRegex(ExportError, 'provenance does not match'):
+        with self.assertRaisesRegex(ExportError, 'provenance does not match|original source record'):
             reconcile(BytesIO(b''.join(frames[:-1]) + encode(read)), self.catalog)
 
     def test_materialized_rows_have_exact_bytes_body_and_scores(self):

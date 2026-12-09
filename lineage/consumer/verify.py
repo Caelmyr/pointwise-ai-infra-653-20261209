@@ -1,7 +1,7 @@
 """Validate archived export receipts against the catalog used to consume them."""
 from dataclasses import dataclass
 
-from lineage.source.api import audience
+from lineage.source.api import Origins, audience
 from .exports import residual, squared_error
 
 
@@ -22,13 +22,15 @@ class VerifiedExport:
                 'distinct_claimed_origins': len(self.roots), 'text_bytes': self.text_bytes}
 
 
-def verify_read(reply, catalog):
+def verify_read(reply, catalog, origins=None):
     if not isinstance(reply, dict) or reply.get('ok') is not True:
         raise ExportError('no successful read reply')
     role = audience(reply.get('role'))
     records = reply.get('records')
     if not isinstance(records, list) or type(reply.get('count')) is not int or len(records) != reply['count']:
         raise ExportError('count does not match the delivered records')
+    if origins is None:
+        origins = Origins(catalog)
     ids = {}
     roots = set()
     metric = 0
@@ -41,6 +43,8 @@ def verify_read(reply, catalog):
         catalog.get(item['root'])
         if sample.record_id in ids or sample.role != role or item['text'] != sample.text:
             raise ExportError('record identity, audience, or body mismatch')
+        if origins.root(sample.record_id) != item['root']:
+            raise ExportError('root is not the original source record')
         ids[sample.record_id] = None
         roots.add(item['root'])
         metric += calculate(sample)

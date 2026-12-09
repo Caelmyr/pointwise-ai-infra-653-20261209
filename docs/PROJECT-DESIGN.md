@@ -21,3 +21,6 @@ UTF-8 序列化属于公共传输层。目录不依赖发布状态。采用服�
 | TRAP-54 | 断网管道尚未关闭 | 完整命令须先产生对应回执 | `lineage/protocol/session.py` | `tests/test_replay.py::TestReplay::test_normal_process_replies_before_pipe_close` |
 | TRAP-55 | 正文恰到 UTF-8 字节上限 | 回执须含完整正文 | `lineage/source/fields.py` | `tests/test_catalog.py::TestCatalog::test_exact_text_bytes_and_one_over` |
 | TRAP-57 | 复读同一批已收记录 | 导出统计不能重复记一次 | `lineage/release/ledger.py` | `tests/test_publication.py::TestPublication::test_repeat_keeps_first_publication_order` |
+| TRAP-61 | 改写与翻译多层挂接 | 回执来源沿父链走到原始记录，中间记录不得冒充来源 | `lineage/source/origin.py` `lineage/release/offers.py` | `tests/test_lineage.py::TestOrigins::test_root_walks_every_ancestry_level_to_the_original` |
+| TRAP-62 | 同一原始来源的训练与盲评清单 | 一个来源只能交付一端，冲突项按请求顺序进入 `withheld`，非冲突项全部发布 | `lineage/release/ledger.py` | `tests/test_lineage.py::TestRootExclusivity` |
+| TRAP-63 | 长会话连续多轮与拒绝恢复 | 同一进程至少 256 轮准备、采用、读回，拒绝后合法清单仍可采用 | `lineage/protocol/session.py` | `tests/test_endurance.py::TestEndurance` |

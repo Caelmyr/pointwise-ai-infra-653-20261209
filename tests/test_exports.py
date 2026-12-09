@@ -46,3 +46,15 @@ class TestExport(unittest.TestCase):
             verify_read(duplicate, catalog)
         with self.assertRaisesRegex(ExportError, 'identity, audience, or body mismatch'):
             verify_read(reply | {'role': 'holdout'}, catalog)
+
+    def test_checker_rejects_an_intermediate_record_passed_off_as_root(self):
+        catalog = build(
+            record('root', role=None),
+            record('middle', parent='root', role=None),
+            record('leaf', parent='middle'),
+        )
+        reply = export('train', manifests(catalog).prepare(['leaf']), catalog).wire() | {'ok': True}
+        self.assertEqual(verify_read(reply, catalog).roots, frozenset(('root',)))
+        tampered = reply | {'records': [reply['records'][0] | {'root': 'middle'}]}
+        with self.assertRaisesRegex(ExportError, 'original source record'):
+            verify_read(tampered, catalog)

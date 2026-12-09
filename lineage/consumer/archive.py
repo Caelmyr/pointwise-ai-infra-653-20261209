@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from lineage.framing import decode
 from lineage.release.api import Offer
-from lineage.source.api import ROLES
+from lineage.source.api import ROLES, Origins
 from .verify import ExportError, verify_adoption, verify_read
 
 
@@ -44,7 +44,8 @@ def reconcile(stream, catalog):
             raise ExportError('prepared record is duplicated or changed')
         offers[item.record_id] = item
     published, withheld = verify_adoption(adopted, offers)
-    exports = tuple(verify_read(reply, catalog) for reply in reads)
+    origins = Origins(catalog)
+    exports = tuple(verify_read(reply, catalog, origins) for reply in reads)
     if tuple(export.role for export in exports) != ROLES:
         raise ExportError('expected both role-specific replies')
     for view in exports:

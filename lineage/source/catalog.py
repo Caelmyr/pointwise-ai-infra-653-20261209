@@ -15,6 +15,26 @@ class Catalog:
         for sample in self._records.values():
             if sample.parent is not None and sample.parent not in self._records:
                 raise CatalogError(f'unknown parent {sample.parent} for {sample.record_id}')
+        self._acyclic()
+
+    def _acyclic(self):
+        visiting = set()
+        visited = set()
+
+        def walk(record_id):
+            if record_id in visited:
+                return
+            if record_id in visiting:
+                raise CatalogError(f'cyclic ancestry at {record_id}')
+            visiting.add(record_id)
+            parent = self._records[record_id].parent
+            if parent is not None:
+                walk(parent)
+            visiting.discard(record_id)
+            visited.add(record_id)
+
+        for record_id in self._records:
+            walk(record_id)
 
     @classmethod
     def read(cls, stream):

@@ -70,6 +70,8 @@ class Manifests:
             sample = self.catalog.get(offer.record_id)
             if offer.role != sample.role:
                 raise ManifestError('role mismatch')
+            if offer.root != self.origins.root(offer.record_id):
+                raise ManifestError('root does not match the original source')
             if offer.fingerprint != self.catalog.fingerprint(offer.record_id):
                 raise ManifestError('fingerprint mismatch')
             offers.append(offer)
